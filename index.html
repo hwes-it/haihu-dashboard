@@ -1,0 +1,431 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海湖國小行政儀表板</title>
+<meta name="theme-color" content="#0b6e8c">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box}body{font-family:"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;background:linear-gradient(180deg,#e8f4fa,#f4faf7);color:#123;min-height:100vh}
+header{background:linear-gradient(100deg,#083b5c,#0b6e8c 55%,#1e9e7a);color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 4px 18px #0b6e8c44}
+header h1{margin:0;font-size:28px;letter-spacing:1px}header .sub{opacity:.93;margin-top:4px;font-size:15px}
+header .who{text-align:right;font-size:14px}header button{background:#ffffff2b;color:#fff;border:1px solid #ffffff66}
+button{border:0;border-radius:10px;padding:8px 14px;background:#fff;cursor:pointer;font-size:15px;box-shadow:0 1px 4px #0002;font-family:inherit}
+button:hover{filter:brightness(.97)}button.on{background:#0b6e8c;color:#fff}button.primary{background:#1e7a52;color:#fff}
+button.danger{background:#fdecec;color:#b3261e}button.small{padding:4px 9px;font-size:13px;border-radius:8px}
+main{max-width:1420px;margin:0 auto;padding:14px 16px 40px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0b6e8c18}
+.hide{display:none!important}.small{font-size:13px;color:#567}.warn{background:#fff4e0;border:1px solid #e8a33d;border-radius:12px;padding:12px 16px;margin:12px 0}
+input,select,textarea{padding:8px 10px;border:1.5px solid #bcd6e4;border-radius:9px;font-size:15px;font-family:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #0b6e8c55;border-color:#0b6e8c}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.sc{border-radius:16px;padding:14px;text-align:center;background:#fff;box-shadow:0 2px 10px #0b6e8c18;border-top:5px solid #0b6e8c}
+.sc .lb{font-size:15px;color:#345;font-weight:700}.sc .vl{font-size:42px;font-weight:900;color:#0b6e8c;line-height:1.15}.sc .nt{font-size:13px;color:#678}
+.sc.over{border-top-color:#d43a2f}.sc.over .vl{color:#d43a2f}.sc.week{border-top-color:#e8a33d}.sc.week .vl{color:#c47b12}
+.sc.rate{border-top-color:#1e9e7a}.sc.rate .vl{color:#1e7a52}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:16px;align-items:start}
+.quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.quick input[type=text]{flex:1;min-width:200px;font-size:16px;padding:10px 12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}.tabs button{font-weight:700}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.task{display:flex;gap:10px;align-items:flex-start;padding:11px 10px;border-bottom:1px solid #e3eef4;border-radius:10px}
+.task:hover{background:#f4fafd}.task input[type=checkbox]{width:24px;height:24px;margin-top:2px;accent-color:#1e7a52;cursor:pointer;flex:none}
+.task .tt{flex:1;min-width:0}.task .title{font-size:17px;font-weight:700;cursor:pointer;word-break:break-word}
+.task.done .title{text-decoration:line-through;color:#89a}.task .meta{font-size:13px;color:#567;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;color:#fff}
+.due-over{color:#d43a2f;font-weight:900}.due-today{color:#c47b12;font-weight:900}.prio1{color:#d43a2f;font-weight:900}
+.editbox{background:#f2f8fb;border:1.5px solid #cfe6f2;border-radius:12px;padding:12px;margin:6px 0 12px 34px}
+.editbox .row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0;align-items:center}.editbox input[type=text],.editbox textarea{flex:1;min-width:180px}
+.sub{display:flex;gap:8px;align-items:center;margin:4px 0}.sub input[type=checkbox]{width:19px;height:19px;accent-color:#1e7a52}
+.sub .st{flex:1}.sub.done .st{text-decoration:line-through;color:#89a}
+h3{color:#0b6e8c;margin:6px 0 10px}h4{color:#345;margin:14px 0 6px}
+.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tool{border:2px solid #dceef5;border-radius:14px;padding:12px;background:linear-gradient(180deg,#fff,#f4fafd);position:relative}
+.tool:hover{border-color:#0b6e8c}.tool a{color:#123;text-decoration:none;display:block}
+.tool .ic{font-size:26px}.tool .nm{font-weight:900;font-size:16px;margin:4px 0 2px}.tool .ds{font-size:13px;color:#567;line-height:1.45}
+.tool .pin{position:absolute;top:8px;right:8px;box-shadow:none;background:transparent;font-size:17px;padding:2px}
+.tool .ops{margin-top:8px;display:flex;gap:6px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal .dow{text-align:center;font-weight:900;color:#0b6e8c;padding:4px}
+.cal .day{min-height:84px;border:1.5px solid #dceef5;border-radius:10px;padding:6px;font-size:13px;background:#fff}
+.cal .day.today{border-color:#e8a33d;background:#fff8ec}.cal .day .dn{font-weight:900;color:#345}
+.cal .ev{border-radius:6px;padding:2px 6px;margin-top:4px;color:#fff;font-size:12px;word-break:break-word}
+.cal .ev.done{opacity:.45;text-decoration:line-through}
+.timeline h4{border-left:5px solid #1e9e7a;padding-left:10px}
+#printArea{display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}header h1{font-size:23px}.toolgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.toolgrid{grid-template-columns:1fr}.sc .vl{font-size:34px}.editbox{margin-left:0}}
+@media print{body{background:#fff}header,.noprint{display:none!important}main{padding:0}#printArea{display:block}
+#printArea h1{font-size:24px}#printArea li{font-size:17px;margin:8px 0}*{ -webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<header><div><h1>🌊 海湖國小行政儀表板</h1><div class="sub" id="dateLine">載入中…</div></div>
+<div class="who"><div id="who"></div><button class="small" id="logoutBtn" onclick="logout()" style="margin-top:6px">登出</button></div></header>
+
+<div id="login" class="card" style="max-width:560px;margin:36px auto;text-align:center">
+<h3 style="font-size:22px">每天打開的第一個畫面</h3>
+<p>工作清單與海湖工具入口合一，手機與電腦同步。<br>僅限允許名單內的學校帳號登入，工作內容只存雲端。</p>
+<button class="primary" style="font-size:17px;padding:12px 26px" onclick="login()">以學校 Google 帳號登入</button>
+<p class="small" id="loginMsg"></p></div>
+
+<div id="app" class="hide"><main>
+<div id="schemaWarn"></div>
+<div class="cards" id="summary"></div>
+
+<div class="card noprint"><div class="quick">
+<input type="text" id="qTitle" placeholder="✏️ 快速新增工作：打一句話，按 Enter 或新增" onkeydown="if(event.key==='Enter')quickAdd()">
+<input type="date" id="qDue"><select id="qCat"></select>
+<select id="qPrio"><option value="1">🔴 高優先</option><option value="2" selected>🟡 中優先</option><option value="3">⚪ 低優先</option></select>
+<button class="primary" onclick="quickAdd()">＋ 新增</button></div>
+<div class="small" style="margin-top:6px">需要說明、子步驟或提醒天數，新增後點工作標題展開補齊。定期工作在「🔁 定期範本」頁籤設定。</div></div>
+
+<div class="layout">
+<section class="card" style="margin-top:0">
+<div class="tabs noprint" id="viewTabs">
+<button data-v="today" class="on" onclick="setView('today',this)">📍 今天</button>
+<button data-v="week" onclick="setView('week',this)">🗓️ 本週</button>
+<button data-v="month" onclick="setView('month',this)">📅 本月</button>
+<button data-v="semester" onclick="setView('semester',this)">🎓 本學期</button>
+<button data-v="all" onclick="setView('all',this)">🗂️ 全部</button>
+<button data-v="templates" onclick="setView('templates',this)">🔁 定期範本</button>
+</div>
+<div class="toolbar noprint" id="listTools">
+<input type="text" id="search" placeholder="🔎 搜尋工作" oninput="render()" style="flex:1;min-width:140px">
+<select id="fCat" onchange="render()"><option value="">全部業務</option></select>
+<select id="fStatus" onchange="render()"><option value="">全部狀態</option><option value="open">未完成</option><option value="done">已完成</option></select>
+<button class="small" id="calToggle" onclick="toggleCal()">📅 月曆檢視</button>
+</div>
+<div id="listArea"></div>
+<div class="toolbar noprint" style="border-top:1.5px dashed #cfe6f2;padding-top:12px">
+<button class="small" onclick="copyToday()">📋 複製今日清單</button>
+<button class="small" onclick="printToday()">🖨️ 列印今日清單</button>
+<button class="small" onclick="exportJSON()">⬇️ 匯出備份 JSON</button>
+<label class="small" style="background:#fff;border-radius:8px;padding:4px 9px;box-shadow:0 1px 4px #0002;cursor:pointer">⬆️ 匯入備份<input type="file" accept=".json" class="hide" onchange="importJSON(this)"></label>
+<span class="small" id="ioMsg"></span></div>
+</section>
+
+<aside class="card noprint" style="margin-top:0">
+<h3>🧭 海湖業務工具</h3>
+<div class="small" style="margin-bottom:8px">點卡片開工具；📌 釘選常用到最前面。新系統上線後在下方加一張卡即可整合。</div>
+<div id="toolsArea"></div>
+<h4>＋ 新增工具卡</h4>
+<div style="display:grid;gap:8px">
+<input type="text" id="tName" placeholder="工具名稱（例：行政系統入口）">
+<input type="text" id="tUrl" placeholder="網址 https://…">
+<input type="text" id="tDesc" placeholder="一句說明">
+<div style="display:flex;gap:8px"><input type="text" id="tIcon" placeholder="圖示" value="🔗" style="width:76px;text-align:center">
+<select id="tCat" style="flex:1"></select></div>
+<button class="primary" onclick="addTool()">加入工具卡</button><span class="small" id="toolMsg"></span></div>
+</aside>
+</div>
+</main></div>
+<div id="printArea"></div>
+<script>
+const sb=supabase.createClient(APP_CONFIG.SUPABASE_URL,APP_CONFIG.SUPABASE_ANON_KEY);
+const CATS=['資訊設備','經費行政','教務教學','學生照顧','公文','其他'];
+const CAT_COLOR={'資訊設備':'#0b6e8c','經費行政':'#c47b12','教務教學':'#5b7fd4','學生照顧':'#1e9e7a','公文':'#8e5aa8','其他':'#78909c'};
+const TOOL_CATS=['🔧 資訊設備','💰 經費行政','🎓 教務教學','🍱 學生照顧','🌊 校園展示','其他'];
+let tasks=[],templates=[],tools=[],view='today',calMode=false,openId=null,userEmail='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseD(s){if(!s)return null;const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
+function today(){const d=new Date();d.setHours(0,0,0,0);return d}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function mondayOf(d){const x=new Date(d);const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x}
+function schoolInfo(d){const m=d.getMonth()+1;const sy=m>=8?d.getFullYear()-1911:d.getFullYear()-1912;
+ const sem=(m>=8||m===1)?1:2;const start=sem===1?new Date(m>=8?d.getFullYear():d.getFullYear()-1,8,1):new Date(d.getFullYear(),1,1);
+ const wk=Math.max(1,Math.floor((d-start)/6048e5)+1);return{sy,sem,wk}}
+function semesterRange(d){const m=d.getMonth()+1;if(m>=8)return[new Date(d.getFullYear(),7,1),new Date(d.getFullYear()+1,0,31)];
+ if(m===1)return[new Date(d.getFullYear()-1,7,1),new Date(d.getFullYear(),0,31)];
+ return[new Date(d.getFullYear(),1,1),new Date(d.getFullYear(),6,31)]}
+const WD=['日','一','二','三','四','五','六'];
+function fmtDue(s){if(!s)return'未定期限';const d=parseD(s),t=today();const diff=Math.round((d-t)/864e5);
+ const base=(d.getMonth()+1)+'/'+d.getDate()+'（'+WD[d.getDay()]+'）';
+ if(diff<0)return{txt:'逾期 '+base+'（'+(-diff)+' 天）',cls:'due-over'};
+ if(diff===0)return{txt:'今天 '+base,cls:'due-today'};
+ if(diff===1)return{txt:'明天 '+base,cls:'due-today'};
+ return{txt:base+'（還有 '+diff+' 天）',cls:''}}
+async function login(){await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{hd:APP_CONFIG.SCHOOL_DOMAIN}}})}
+async function logout(){await sb.auth.signOut();location.href=location.origin+location.pathname}
+function fillCatSelects(){const opts=CATS.map(c=>'<option>'+c+'</option>').join('');
+ $('qCat').innerHTML=opts;$('fCat').innerHTML='<option value="">全部業務</option>'+opts;
+ $('tCat').innerHTML=TOOL_CATS.map(c=>'<option>'+c+'</option>').join('')}
+async function init(){fillCatSelects();const t=today(),si=schoolInfo(t);
+ $('dateLine').textContent=t.getFullYear()+' 年 '+(t.getMonth()+1)+' 月 '+t.getDate()+' 日（星期'+WD[t.getDay()]+'）・'+si.sy+' 學年度'+(si.sem===1?'上':'下')+'學期・約第 '+si.wk+' 週';
+ $('qDue').value=dstr(t);
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session){$('logoutBtn').classList.add('hide');return}
+ userEmail=session.user.email||'';
+ const{data:allow,error}=await sb.from('dash_allowed_users').select('email').ilike('email',userEmail);
+ if(error||!allow||!allow.length){$('loginMsg').innerHTML='目前登入帳號 <b>'+esc(userEmail)+'</b> 不在允許名單，請聯絡資訊組長，或登出換學校帳號。';
+  $('logoutBtn').classList.remove('hide');return}
+ $('who').textContent='👤 '+userEmail;
+ $('login').classList.add('hide');$('app').classList.remove('hide');
+ await loadAll()}
+async function loadAll(){
+ const[r1,r2,r3,r4]=await Promise.all([sb.from('dash_tasks').select('*').order('due_date',{ascending:true,nullsFirst:false}),
+  sb.from('dash_templates').select('*').order('created_at'),sb.from('dash_tools').select('*').order('sort'),
+  sb.from('dash_settings').select('*').eq('key','seeded_v1')]);
+ if(r1.error){$('schemaWarn').innerHTML='<div class="warn">⚠️ 讀不到工作資料（'+esc(r1.error.message)+'）。若是第一次部署，請先在 Supabase SQL Editor 執行 schema.sql 再重新整理。</div>';return}
+ tasks=r1.data||[];templates=r2.data||[];tools=r3.data||[];
+ if(!r4.data||!r4.data.length){await seed();await loadAll();return}
+ await generateInstances();render()}
+const SEED_TOOLS=[
+ ['iPad 電量監控站','🔧 資訊設備','全校 250 台電量、低電量與失聯提醒','https://hwes-it.github.io/haihu-ipad-battery/','🔋'],
+ ['教室資訊設備盤點','🔧 資訊設備','拍照辨識財產標籤、逐間盤點','https://hwes-it.github.io/haihu-inventory/','📷'],
+ ['動支及黏存單','💰 經費行政','動支／領據／薪資／支出分攤','https://hwes-it.github.io/haihu-budget/','🧾'],
+ ['簽呈產生器','💰 經費行政','貼主旨說明擬辦，下載 Word','https://hwes-it.github.io/haihu-sign/','✍️'],
+ ['考卷格式校正','🎓 教務教學','上傳考卷自動套海湖格式','https://hwes-it.github.io/haihu-exam-format/','📝'],
+ ['班級小管家','🎓 教務教學','老師班級經營工具（學校帳號同步）','https://hwes-it.github.io/haihu-class/','🏫'],
+ ['排課系統','🎓 教務教學','全校排課、綁定課程、調代課','https://hwes-it.github.io/haihu-schedule/','🗓️'],
+ ['午餐及天天安心整合','🍱 學生照顧','每日明細、對帳單、出納、基燃費','https://hwes-it.github.io/haihu-lunch-system/','🍱'],
+ ['用餐人數／換麵包','🍱 學生照顧','各班人數、戶外教育換麵包','https://hwes-it.github.io/haihu-lunch/','🍞'],
+ ['弱勢生補助整合','🍱 學生照顧','審查大總表、早餐領用、印領清冊','https://hwes-it.github.io/haihu-subsidy/','🤝'],
+ ['海湖天空島','🌊 校園展示','海湖特色展示島','https://hwes-it.github.io/haihu-island/','🌊']];
+const SEED_TEMPLATES=[
+ {title:'（範例）晨會前看 iPad 電量，LINE 提醒低電量班級',category:'資訊設備',cycle:'daily',priority:2,remind_days:0,source_url:'https://hwes-it.github.io/haihu-ipad-battery/',description:'範例定期工作，可改可刪。'},
+ {title:'（範例）每週巡視教室資訊設備與充電車',category:'資訊設備',cycle:'weekly',weekday:1,priority:3,remind_days:0,description:'範例定期工作，可改可刪。'},
+ {title:'（範例）每月薪資動支單',category:'經費行政',cycle:'monthly',month_day:25,priority:1,remind_days:3,source_url:'https://hwes-it.github.io/haihu-budget/',description:'範例定期工作，可改可刪。'},
+ {title:'（範例）每月午餐對帳與出納收費核對',category:'學生照顧',cycle:'monthly',month_day:5,priority:2,remind_days:2,source_url:'https://hwes-it.github.io/haihu-lunch-system/',description:'範例定期工作，可改可刪。'},
+ {title:'（範例）學期初弱勢生補助審查與提報',category:'學生照顧',cycle:'semester',semester_month:9,month_day:15,priority:1,remind_days:7,source_url:'https://hwes-it.github.io/haihu-subsidy/',description:'範例定期工作（下學期請另建 3 月範本），可改可刪。'},
+ {title:'（範例）學期末設備盤點彙整',category:'資訊設備',cycle:'semester',semester_month:1,month_day:15,priority:2,remind_days:7,source_url:'https://hwes-it.github.io/haihu-inventory/',description:'範例定期工作，可改可刪。'}];
+async function seed(){
+ await sb.from('dash_tools').insert(SEED_TOOLS.map((t,i)=>({name:t[0],category:t[1],description:t[2],url:t[3],icon:t[4],sort:i,pinned:i<3})));
+ await sb.from('dash_templates').insert(SEED_TEMPLATES.map(t=>({...t,is_example:true,active:true,subtasks:[]})));
+ await sb.from('dash_settings').upsert({key:'seeded_v1',value:{at:new Date().toISOString()}})}
+function instanceFor(tpl){const t=today();
+ if(tpl.cycle==='daily')return{due:dstr(t),key:'D-'+dstr(t)};
+ if(tpl.cycle==='weekly'){const mon=mondayOf(t);const due=addDays(mon,(tpl.weekday||1)-1);return{due:dstr(due),key:'W-'+dstr(mon)}}
+ if(tpl.cycle==='monthly'){const last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();
+  const due=new Date(t.getFullYear(),t.getMonth(),Math.min(tpl.month_day||1,last));
+  return{due:dstr(due),key:'M-'+t.getFullYear()+'-'+(t.getMonth()+1)}}
+ if(tpl.cycle==='semester'){const m=(tpl.semester_month||9)-1;let y=t.getFullYear();
+  let last=new Date(y,m+1,0).getDate();let due=new Date(y,m,Math.min(tpl.month_day||15,last));
+  if(due<addDays(t,-45)){y++;last=new Date(y,m+1,0).getDate();due=new Date(y,m,Math.min(tpl.month_day||15,last))}
+  const[ss,se]=semesterRange(t);if(due>addDays(se,45))return null;
+  return{due:dstr(due),key:'S-'+y+'-'+(m+1)}}
+ return null}
+async function generateInstances(){const have=new Set(tasks.filter(x=>x.template_id).map(x=>x.template_id+'|'+x.period_key));
+ const rows=[];for(const tpl of templates.filter(x=>x.active)){const inst=instanceFor(tpl);if(!inst)continue;
+  if(have.has(tpl.id+'|'+inst.key))continue;const si=schoolInfo(parseD(inst.due));
+  rows.push({title:tpl.title,description:tpl.description,category:tpl.category,priority:tpl.priority,
+   due_date:inst.due,remind_days:tpl.remind_days,subtasks:tpl.subtasks||[],source:'template',
+   source_url:tpl.source_url,template_id:tpl.id,period_key:inst.key,school_year:si.sy,semester:si.sem})}
+ if(rows.length){const{data,error}=await sb.from('dash_tasks').insert(rows).select();
+  if(!error&&data)tasks=tasks.concat(data)}}
+function isDone(x){return x.status==='done'}
+function inView(x){const t=today(),due=parseD(x.due_date);
+ if(view==='today')return due&&due<=t;
+ if(view==='week'){const mon=mondayOf(t),sun=addDays(mon,6);return due&&due<=sun}
+ if(view==='month'){const end=new Date(t.getFullYear(),t.getMonth()+1,0);return due&&due<=end}
+ if(view==='semester'){const[s,e]=semesterRange(t);return due&&due<=e}
+ return true}
+function filtered(){const q=$('search').value.trim(),fc=$('fCat').value,fs=$('fStatus').value;
+ return tasks.filter(x=>inView(x)&&(!q||(x.title+(x.description||'')).includes(q))&&(!fc||x.category===fc)
+  &&(!fs||(fs==='done'?isDone(x):!isDone(x))))
+ .sort((a,b)=>{const da=isDone(a),db=isDone(b);if(da!==db)return da?1:-1;
+  const xa=a.due_date||'9999',xb=b.due_date||'9999';if(xa!==xb)return xa<xb?-1:1;
+  return a.priority-b.priority})}
+function render(){renderSummary();renderTools();
+ $('calToggle').classList.toggle('hide',view!=='month');
+ $('listTools').classList.toggle('hide',view==='templates');
+ if(view==='templates'){$('listArea').innerHTML=renderTemplates();return}
+ if(view==='month'&&calMode){$('listArea').innerHTML=renderCalendar();return}
+ const list=filtered();
+ if(!list.length){$('listArea').innerHTML='<p class="small" style="padding:18px 6px">🎉 這個範圍沒有工作。用上方快速新增，或到「🔁 定期範本」設定固定工作。</p>';return}
+ if(view==='semester'){$('listArea').innerHTML=renderTimeline(list);return}
+ $('listArea').innerHTML=list.map(taskRow).join('')}
+function renderSummary(){const t=today(),mon=mondayOf(t),sun=addDays(mon,6);
+ const open=tasks.filter(x=>!isDone(x)&&x.due_date);
+ const todayN=open.filter(x=>parseD(x.due_date)<=t).length;
+ const overN=open.filter(x=>parseD(x.due_date)<t).length;
+ const weekN=open.filter(x=>{const d=parseD(x.due_date);return d>=mon&&d<=sun}).length;
+ const mStart=new Date(t.getFullYear(),t.getMonth(),1),mEnd=new Date(t.getFullYear(),t.getMonth()+1,0);
+ const mAll=tasks.filter(x=>x.due_date&&parseD(x.due_date)>=mStart&&parseD(x.due_date)<=mEnd);
+ const rate=mAll.length?Math.round(mAll.filter(isDone).length/mAll.length*100):0;
+ $('summary').innerHTML=
+  '<div class="sc"><div class="lb">📍 今日待辦（含逾期）</div><div class="vl">'+todayN+'</div><div class="nt">件</div></div>'+
+  '<div class="sc over"><div class="lb">🔴 已逾期</div><div class="vl">'+overN+'</div><div class="nt">優先處理</div></div>'+
+  '<div class="sc week"><div class="lb">🗓️ 本週到期</div><div class="vl">'+weekN+'</div><div class="nt">週一至週日</div></div>'+
+  '<div class="sc rate"><div class="lb">✅ 本月完成率</div><div class="vl">'+rate+'%</div><div class="nt">'+mAll.filter(isDone).length+' / '+mAll.length+' 件</div></div>'}
+function srcIcon(x){return x.source==='document'?'📄 公文':x.source==='system'?'🔗 系統':x.source==='template'?'🔁 定期':'✏️ 手 key'}
+function taskRow(x){const due=fmtDue(x.due_date);const subs=x.subtasks||[];const subDone=subs.filter(s=>s.done).length;
+ let h='<div class="task'+(isDone(x)?' done':'')+'"><input type="checkbox" '+(isDone(x)?'checked':'')+
+  ' onchange="toggleDone(\''+x.id+'\',this.checked)" title="勾完成">'+
+  '<div class="tt"><div class="title" onclick="toggleOpen(\''+x.id+'\')">'+esc(x.title)+'</div>'+
+  '<div class="meta"><span class="chip" style="background:'+(CAT_COLOR[x.category]||'#78909c')+'">'+esc(x.category)+'</span>'+
+  (x.priority===1?'<span class="prio1">🔴 高優先</span>':x.priority===3?'<span>⚪ 低優先</span>':'')+
+  '<span class="'+(isDone(x)?'':due.cls)+'">📅 '+due.txt+'</span><span>'+srcIcon(x)+'</span>'+
+  (subs.length?'<span>☑ 子步驟 '+subDone+'/'+subs.length+'</span>':'')+
+  (x.remind_days?'<span>⏰ 提前 '+x.remind_days+' 天提醒</span>':'')+
+  (x.source_url?'<a href="'+esc(x.source_url)+'" target="_blank" rel="noopener">開啟工具 ↗</a>':'')+
+  '<span class="small">點標題編輯</span></div></div></div>';
+ if(openId===x.id)h+=editBox(x);return h}
+function editBox(x){const subs=x.subtasks||[];
+ return '<div class="editbox"><div class="row"><input type="text" id="eTitle" value="'+esc(x.title)+'"></div>'+
+ '<div class="row"><textarea id="eDesc" rows="2" placeholder="說明／備註">'+esc(x.description||'')+'</textarea></div>'+
+ '<div class="row"><select id="eCat">'+CATS.map(c=>'<option'+(c===x.category?' selected':'')+'>'+c+'</option>').join('')+'</select>'+
+ '<select id="ePrio">'+[1,2,3].map(p=>'<option value="'+p+'"'+(p===x.priority?' selected':'')+'>'+['','🔴 高優先','🟡 中優先','⚪ 低優先'][p]+'</option>').join('')+'</select>'+
+ '<label class="small">到期 <input type="date" id="eDue" value="'+(x.due_date||'')+'"></label>'+
+ '<label class="small">提前提醒 <input type="number" id="eRemind" value="'+(x.remind_days||0)+'" min="0" style="width:64px"> 天</label>'+
+ '<select id="eStatus">'+[['todo','待辦'],['doing','進行中'],['postponed','延後'],['done','完成']].map(s=>'<option value="'+s[0]+'"'+(s[0]===x.status?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></div>'+
+ '<div class="row"><input type="text" id="eUrl" placeholder="來源連結（工具或公文紀錄網址）" value="'+esc(x.source_url||'')+'"></div>'+
+ '<h4>子步驟</h4>'+subs.map((s,i)=>'<div class="sub'+(s.done?' done':'')+'"><input type="checkbox" '+(s.done?'checked':'')+
+  ' onchange="toggleSub(\''+x.id+'\','+i+',this.checked)"><span class="st">'+esc(s.text)+'</span>'+
+  '<button class="small danger" onclick="delSub(\''+x.id+'\','+i+')">刪除</button></div>').join('')+
+ '<div class="row"><input type="text" id="newSub" placeholder="新增子步驟，按 Enter" onkeydown="if(event.key===\'Enter\')addSub(\''+x.id+'\')">'+
+ '<button class="small" onclick="addSub(\''+x.id+'\')">＋ 子步驟</button></div>'+
+ '<div class="row"><button class="primary" onclick="saveTask(\''+x.id+'\')">💾 儲存</button>'+
+ '<button onclick="toggleOpen(\''+x.id+'\')">收合</button>'+
+ '<button class="danger" onclick="deleteTask(\''+x.id+'\')">🗑️ 刪除這筆</button><span class="small" id="eMsg"></span></div></div>'}
+function renderCalendar(){const t=today(),y=t.getFullYear(),m=t.getMonth();
+ const first=new Date(y,m,1),start=mondayOf(first),last=new Date(y,m+1,0);
+ let h='<h3>'+y+' 年 '+(m+1)+' 月</h3><div class="cal">'+['一','二','三','四','五','六','日'].map(d=>'<div class="dow">週'+d+'</div>').join('');
+ for(let d=new Date(start);d<=last||(d.getDay()!==1&&d>last);d=addDays(d,1)){const ds=dstr(d);
+  const evs=tasks.filter(x=>x.due_date===ds);
+  h+='<div class="day'+(ds===dstr(t)?' today':'')+'" style="'+(d.getMonth()!==m?'opacity:.4':'')+'"><span class="dn">'+d.getDate()+'</span>'+
+   evs.map(x=>'<div class="ev'+(isDone(x)?' done':'')+'" style="background:'+(CAT_COLOR[x.category]||'#78909c')+'" title="'+esc(x.title)+'">'+esc(x.title)+'</div>').join('')+'</div>';
+  if(d>last&&d.getDay()===0)break}
+ return h+'</div><p class="small">逾期未完成的工作不在月曆格內，請切回清單檢視（紅字置頂）。</p>'}
+function renderTimeline(list){const groups={};list.forEach(x=>{const k=x.due_date?x.due_date.slice(0,7):'未定期限';
+ (groups[k]=groups[k]||[]).push(x)});
+ return '<div class="timeline">'+Object.keys(groups).sort().map(k=>{
+  const label=k==='未定期限'?k:(+k.slice(0,4))+' 年 '+(+k.slice(5,7))+' 月';
+  return '<h4>'+label+'（'+groups[k].length+' 件）</h4>'+groups[k].map(taskRow).join('')}).join('')+'</div>'}
+function cycleLabel(t){if(t.cycle==='daily')return'每天';
+ if(t.cycle==='weekly')return'每週'+WD[t.weekday===7?0:(t.weekday||1)];
+ if(t.cycle==='monthly')return'每月 '+(t.month_day||1)+' 日';
+ return'每學期 '+(t.semester_month||9)+' 月 '+(t.month_day||15)+' 日'}
+function renderTemplates(){let h='<h3>🔁 定期工作範本</h3><p class="small">範本會自動產生當期工作；勾完成只結該期，下一期自動出現。標「範例」的是先放的範本，請依你的實際節奏改刪。</p>';
+ h+=templates.map(t=>'<div class="task"><div class="tt"><div class="title">'+esc(t.title)+(t.is_example?' <span class="chip" style="background:#e8a33d">範例</span>':'')+
+  (t.active?'':' <span class="chip" style="background:#999">已停用</span>')+'</div>'+
+  '<div class="meta"><span class="chip" style="background:'+(CAT_COLOR[t.category]||'#78909c')+'">'+esc(t.category)+'</span><span>🔁 '+cycleLabel(t)+'</span>'+
+  (t.remind_days?'<span>⏰ 提前 '+t.remind_days+' 天</span>':'')+'</div></div>'+
+  '<button class="small" onclick="toggleTemplate(\''+t.id+'\')">'+(t.active?'停用':'啟用')+'</button>'+
+  '<button class="small danger" onclick="deleteTemplate(\''+t.id+'\')">刪除</button></div>').join('')||'<p class="small">尚無範本。</p>';
+ h+='<h4>＋ 新增定期範本</h4><div style="display:grid;gap:8px">'+
+ '<input type="text" id="tpTitle" placeholder="工作名稱（例：每月午餐對帳）">'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap"><select id="tpCat">'+CATS.map(c=>'<option>'+c+'</option>').join('')+'</select>'+
+ '<select id="tpCycle" onchange="tplCycleUI()"><option value="daily">每天</option><option value="weekly">每週</option><option value="monthly" selected>每月</option><option value="semester">每學期</option></select>'+
+ '<span id="tpWeekdayWrap" class="hide"><select id="tpWeekday">'+[1,2,3,4,5,6,7].map(w=>'<option value="'+w+'">週'+WD[w===7?0:w]+'</option>').join('')+'</select></span>'+
+ '<span id="tpMonthWrap" class="hide"><select id="tpSemMonth">'+[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>'<option value="'+m+'"'+(m===9?' selected':'')+'>'+m+' 月</option>').join('')+'</select></span>'+
+ '<span id="tpDayWrap"><label class="small">每月 <input type="number" id="tpDay" value="5" min="1" max="31" style="width:64px"> 日到期</label></span>'+
+ '<label class="small">提前提醒 <input type="number" id="tpRemind" value="0" min="0" style="width:64px"> 天</label></div>'+
+ '<button class="primary" onclick="addTemplate()">加入範本並產生本期工作</button><span class="small" id="tpMsg"></span></div>';
+ return h}
+function tplCycleUI(){const c=$('tpCycle').value;
+ $('tpWeekdayWrap').classList.toggle('hide',c!=='weekly');
+ $('tpMonthWrap').classList.toggle('hide',c!=='semester');
+ $('tpDayWrap').classList.toggle('hide',c==='daily'||c==='weekly')}
+function setView(v,btn){view=v;document.querySelectorAll('#viewTabs button').forEach(b=>b.classList.toggle('on',b===btn));render()}
+function toggleCal(){calMode=!calMode;$('calToggle').textContent=calMode?'📋 清單檢視':'📅 月曆檢視';render()}
+function toggleOpen(id){openId=openId===id?null:id;render()}
+async function quickAdd(){const title=$('qTitle').value.trim();if(!title){$('qTitle').focus();return}
+ const due=$('qDue').value||null;const si=due?schoolInfo(parseD(due)):schoolInfo(today());
+ const{data,error}=await sb.from('dash_tasks').insert({title,category:$('qCat').value,
+  priority:+$('qPrio').value,due_date:due,source:'manual',school_year:si.sy,semester:si.sem}).select().single();
+ if(error){alert('新增失敗：'+error.message);return}
+ tasks.push(data);$('qTitle').value='';render()}
+async function toggleDone(id,checked){const x=tasks.find(t=>t.id===id);if(!x)return;
+ const patch={status:checked?'done':'todo',completed_at:checked?new Date().toISOString():null,updated_at:new Date().toISOString()};
+ const{error}=await sb.from('dash_tasks').update(patch).eq('id',id);
+ if(error){alert('更新失敗：'+error.message);render();return}Object.assign(x,patch);render()}
+async function saveTask(id){const x=tasks.find(t=>t.id===id);const due=$('eDue').value||null;
+ const si=due?schoolInfo(parseD(due)):schoolInfo(today());
+ const patch={title:$('eTitle').value.trim()||x.title,description:$('eDesc').value,
+  category:$('eCat').value,priority:+$('ePrio').value,due_date:due,
+  remind_days:+$('eRemind').value||0,status:$('eStatus').value,source_url:$('eUrl').value.trim()||null,
+  school_year:si.sy,semester:si.sem,updated_at:new Date().toISOString(),
+  completed_at:$('eStatus').value==='done'?(x.completed_at||new Date().toISOString()):null};
+ const{error}=await sb.from('dash_tasks').update(patch).eq('id',id);
+ if(error){$('eMsg').textContent='儲存失敗：'+error.message;return}
+ Object.assign(x,patch);openId=null;render()}
+async function deleteTask(id){const x=tasks.find(t=>t.id===id);
+ if(!confirm('刪除工作「'+x.title+'」？定期工作的本期實例刪掉後不會再自動產生。'))return;
+ const{error}=await sb.from('dash_tasks').delete().eq('id',id);
+ if(error){alert('刪除失敗：'+error.message);return}
+ tasks=tasks.filter(t=>t.id!==id);openId=null;render()}
+async function saveSubs(x){const{error}=await sb.from('dash_tasks').update({subtasks:x.subtasks,updated_at:new Date().toISOString()}).eq('id',x.id);
+ if(error)alert('子步驟儲存失敗：'+error.message);render()}
+function toggleSub(id,i,checked){const x=tasks.find(t=>t.id===id);x.subtasks[i].done=checked;saveSubs(x)}
+function delSub(id,i){const x=tasks.find(t=>t.id===id);x.subtasks.splice(i,1);saveSubs(x)}
+function addSub(id){const v=$('newSub').value.trim();if(!v)return;const x=tasks.find(t=>t.id===id);
+ x.subtasks=x.subtasks||[];x.subtasks.push({text:v,done:false});saveSubs(x)}
+async function addTemplate(){const title=$('tpTitle').value.trim();if(!title){$('tpTitle').focus();return}
+ const row={title,category:$('tpCat').value,cycle:$('tpCycle').value,
+  weekday:$('tpCycle').value==='weekly'?+$('tpWeekday').value:null,
+  month_day:($('tpCycle').value==='monthly'||$('tpCycle').value==='semester')?+$('tpDay').value:null,
+  semester_month:$('tpCycle').value==='semester'?+$('tpSemMonth').value:null,
+  remind_days:+$('tpRemind').value||0,active:true,is_example:false,subtasks:[]};
+ const{data,error}=await sb.from('dash_templates').insert(row).select().single();
+ if(error){$('tpMsg').textContent='新增失敗：'+error.message;return}
+ templates.push(data);await generateInstances();render()}
+async function toggleTemplate(id){const t=templates.find(x=>x.id===id);
+ const{error}=await sb.from('dash_templates').update({active:!t.active,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert('更新失敗：'+error.message);return}t.active=!t.active;
+ if(t.active)await generateInstances();render()}
+async function deleteTemplate(id){const t=templates.find(x=>x.id===id);
+ if(!confirm('刪除定期範本「'+t.title+'」？已產生的本期工作會保留。'))return;
+ const{error}=await sb.from('dash_templates').delete().eq('id',id);
+ if(error){alert('刪除失敗：'+error.message);return}
+ templates=templates.filter(x=>x.id!==id);render()}
+function toolCard(t){return '<div class="tool"><button class="pin" title="'+(t.pinned?'取消釘選':'釘選常用')+'" onclick="togglePin(\''+t.id+'\')">'+(t.pinned?'📌':'📍')+'</button>'+
+ '<a href="'+esc(t.url)+'" target="_blank" rel="noopener"><div class="ic">'+esc(t.icon||'🔗')+'</div>'+
+ '<div class="nm">'+esc(t.name)+'</div><div class="ds">'+esc(t.description||'')+'</div></a>'+
+ '<div class="ops"><button class="small" onclick="editTool(\''+t.id+'\')">編輯</button>'+
+ '<button class="small danger" onclick="deleteTool(\''+t.id+'\')">刪除</button></div></div>'}
+function renderTools(){const pinned=tools.filter(t=>t.pinned);
+ let h='';if(pinned.length)h+='<h4>📌 常用釘選</h4><div class="toolgrid">'+pinned.map(toolCard).join('')+'</div>';
+ for(const cat of TOOL_CATS){const list=tools.filter(t=>t.category===cat&&!t.pinned);
+  if(list.length)h+='<h4>'+cat+'</h4><div class="toolgrid">'+list.map(toolCard).join('')+'</div>'}
+ const other=tools.filter(t=>!TOOL_CATS.includes(t.category)&&!t.pinned);
+ if(other.length)h+='<h4>其他</h4><div class="toolgrid">'+other.map(toolCard).join('')+'</div>';
+ $('toolsArea').innerHTML=h||'<p class="small">尚無工具卡，在下方新增。</p>'}
+async function togglePin(id){const t=tools.find(x=>x.id===id);
+ const{error}=await sb.from('dash_tools').update({pinned:!t.pinned,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert('更新失敗：'+error.message);return}t.pinned=!t.pinned;renderTools()}
+async function addTool(){const name=$('tName').value.trim(),url=$('tUrl').value.trim();
+ if(!name||!url){$('toolMsg').textContent='請填工具名稱與網址。';return}
+ const{data,error}=await sb.from('dash_tools').insert({name,url,description:$('tDesc').value.trim(),
+  icon:$('tIcon').value.trim()||'🔗',category:$('tCat').value,sort:tools.length}).select().single();
+ if(error){$('toolMsg').textContent='新增失敗：'+error.message;return}
+ tools.push(data);$('tName').value=$('tUrl').value=$('tDesc').value='';$('toolMsg').textContent='已加入。';renderTools()}
+async function editTool(id){const t=tools.find(x=>x.id===id);
+ const name=prompt('工具名稱',t.name);if(name===null)return;
+ const url=prompt('網址',t.url);if(url===null)return;
+ const desc=prompt('一句說明',t.description||'');if(desc===null)return;
+ const{error}=await sb.from('dash_tools').update({name:name.trim()||t.name,url:url.trim()||t.url,
+  description:desc,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert('編輯失敗：'+error.message);return}
+ Object.assign(t,{name:name.trim()||t.name,url:url.trim()||t.url,description:desc});renderTools()}
+async function deleteTool(id){const t=tools.find(x=>x.id===id);
+ if(!confirm('刪除工具卡「'+t.name+'」？（只刪卡片，不影響工具本身）'))return;
+ const{error}=await sb.from('dash_tools').delete().eq('id',id);
+ if(error){alert('刪除失敗：'+error.message);return}
+ tools=tools.filter(x=>x.id!==id);renderTools()}
+function todayList(){const t=today();return tasks.filter(x=>x.due_date&&parseD(x.due_date)<=t)
+ .sort((a,b)=>(isDone(a)-isDone(b))||(a.due_date<b.due_date?-1:1)||a.priority-b.priority)}
+async function copyToday(){const t=today();
+ const lines=['📍 海湖行政儀表板・今日工作（'+(t.getMonth()+1)+'/'+t.getDate()+'）'];
+ todayList().forEach(x=>lines.push((isDone(x)?'✅':'⬜')+' '+x.title+'（'+x.category+'，'+fmtDue(x.due_date).txt+'）'));
+ if(lines.length===1)lines.push('今天沒有到期工作 🎉');
+ try{await navigator.clipboard.writeText(lines.join('\n'));$('ioMsg').textContent='已複製今日清單。'}
+ catch(e){$('ioMsg').textContent='複製失敗，請改用列印。'}}
+function printToday(){const t=today();
+ $('printArea').innerHTML='<h1>🌊 海湖國小行政儀表板・今日工作清單</h1><p>'+t.getFullYear()+' 年 '+(t.getMonth()+1)+' 月 '+t.getDate()+' 日（星期'+WD[t.getDay()]+'）</p><ul>'+
+ todayList().map(x=>'<li>'+(isDone(x)?'✅':'⬜')+' '+esc(x.title)+'（'+esc(x.category)+'，'+fmtDue(x.due_date).txt+'）</li>').join('')+'</ul>';
+ window.print()}
+function exportJSON(){const blob=new Blob([JSON.stringify({app:'haihu-dashboard',exported_at:new Date().toISOString(),tasks,templates,tools},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='海湖行政儀表板備份-'+dstr(today())+'.json';a.click();URL.revokeObjectURL(a.href)}
+async function importJSON(input){const f=input.files[0];if(!f)return;
+ try{const data=JSON.parse(await f.text());
+  if(data.app!=='haihu-dashboard')throw new Error('不是儀表板備份檔');
+  if(!confirm('匯入備份將新增 '+(data.tasks||[]).length+' 筆工作、'+(data.templates||[]).length+' 個範本、'+(data.tools||[]).length+' 張工具卡（不刪除現有資料），確定？'))return;
+  const strip=rows=>(rows||[]).map(({id,created_at,updated_at,template_id,period_key,...r})=>r);
+  if(data.templates?.length)await sb.from('dash_templates').insert(strip(data.templates));
+  if(data.tasks?.length)await sb.from('dash_tasks').insert(strip(data.tasks).map(r=>({...r,source:r.source==='template'?'manual':r.source})));
+  if(data.tools?.length)await sb.from('dash_tools').insert(strip(data.tools));
+  $('ioMsg').textContent='匯入完成。';await loadAll();
+ }catch(e){$('ioMsg').textContent='匯入失敗：'+e.message}input.value=''}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+init();
+</script></body></html>
