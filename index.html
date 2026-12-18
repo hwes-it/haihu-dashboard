@@ -66,6 +66,7 @@ h3{color:#0b6e8c;margin:6px 0 10px}h4{color:#345;margin:14px 0 6px}
 <p class="small" id="loginMsg"></p></div>
 
 <div id="app" class="hide"><main>
+<div id="breadBanner"></div>
 <div id="schemaWarn"></div>
 <div class="cards" id="summary"></div>
 
@@ -125,6 +126,9 @@ const TOOL_CATS=['🍱 午餐相關','🔧 資訊相關'];
 const LUNCH_KEYS=['午餐','天天安心','換麵包','用餐人數','弱勢','幸福早餐','加班費','下授','lunch','subsidy'];
 function toolCat(t){const x=(t.name||'')+(t.description||'')+(t.url||'');return LUNCH_KEYS.some(k=>x.includes(k))?'🍱 午餐相關':'🔧 資訊相關'}
 async function migrateToolCats(){for(const t of tools){const c=toolCat(t);if(t.category!==c){t.category=c;await sb.from('dash_tools').update({category:c}).eq('id',t.id)}}}
+function workCat(x){if(CATS.includes(x.category))return x.category;const s=(x.title||'')+(x.description||'')+(x.source_url||'');return LUNCH_KEYS.some(k=>s.includes(k))?'午餐相關':'資訊相關'}
+async function migrateWorkCats(){for(const x of tasks){const c=workCat(x);if(x.category!==c){x.category=c;await sb.from('dash_tasks').update({category:c}).eq('id',x.id)}}
+ for(const x of templates){const c=workCat(x);if(x.category!==c){x.category=c;await sb.from('dash_templates').update({category:c}).eq('id',x.id)}}}
 let tasks=[],templates=[],tools=[],view='today',calMode=false,openId=null,userEmail='';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -170,7 +174,7 @@ async function loadAll(){
  if(r1.error){$('schemaWarn').innerHTML='<div class="warn">⚠️ 讀不到工作資料（'+esc(r1.error.message)+'）。若是第一次部署，請先在 Supabase SQL Editor 執行 schema.sql 再重新整理。</div>';return}
  tasks=r1.data||[];templates=r2.data||[];tools=r3.data||[];
  if(!r4.data||!r4.data.length){await seed();await loadAll();return}
- await migrateToolCats();
+ await migrateToolCats();await migrateWorkCats();
  await generateInstances();render()}
 const SEED_TOOLS=[
  ['iPad 電量監控站','🔧 資訊相關','全校 250 台電量、低電量與失聯提醒','https://hwes-it.github.io/haihu-ipad-battery/','🔋'],
@@ -432,4 +436,12 @@ async function importJSON(input){const f=input.files[0];if(!f)return;
  }catch(e){$('ioMsg').textContent='匯入失敗：'+e.message}input.value=''}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 init();
-</script></body></html>
+</script><script>
+(function(){try{var ev=JSON.parse(localStorage.getItem('haihu-lunch-events')||'[]');
+var today=new Date();today.setHours(0,0,0,0);
+var esc=function(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var soon=ev.filter(function(e){var days=Math.round((new Date(e.d+'T00:00:00')-today)/86400000);return days>=0&&days<=7});
+if(soon.length)document.getElementById('breadBanner').innerHTML='<p style="background:#ffe0b2;padding:12px;border-radius:10px;font-weight:bold">🔔 換麵包提醒（一週內）：'+soon.map(function(e){var days=Math.round((new Date(e.d+'T00:00:00')-today)/86400000);return e.d+' '+esc(e.n)+(e.c?'（'+esc(e.c)+'）':'')+'（'+(days===0?'今天':'還有 '+days+' 天')+'）'}).join('、')+'，記得通知國琳團膳／有機蔬菜商換麵包！ <a href="https://hwes-it.github.io/haihu-lunch-system/" target="_blank">開午餐系統</a></p>';
+}catch(e){}})();
+</script>
+</body></html>
