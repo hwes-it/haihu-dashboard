@@ -119,9 +119,12 @@ h3{color:#0b6e8c;margin:6px 0 10px}h4{color:#345;margin:14px 0 6px}
 <div id="printArea"></div>
 <script>
 const sb=supabase.createClient(APP_CONFIG.SUPABASE_URL,APP_CONFIG.SUPABASE_ANON_KEY);
-const CATS=['資訊設備','經費行政','教務教學','學生照顧','公文','其他'];
-const CAT_COLOR={'資訊設備':'#0b6e8c','經費行政':'#c47b12','教務教學':'#5b7fd4','學生照顧':'#1e9e7a','公文':'#8e5aa8','其他':'#78909c'};
-const TOOL_CATS=['🔧 資訊設備','💰 經費行政','🎓 教務教學','🍱 學生照顧','🌊 校園展示','其他'];
+const CATS=['午餐相關','資訊相關','其他'];
+const CAT_COLOR={'午餐相關':'#e07b1f','資訊相關':'#0b6e8c','其他':'#78909c','資訊設備':'#0b6e8c','經費行政':'#c47b12','教務教學':'#5b7fd4','學生照顧':'#1e9e7a','公文':'#8e5aa8'};
+const TOOL_CATS=['🍱 午餐相關','🔧 資訊相關'];
+const LUNCH_KEYS=['午餐','天天安心','換麵包','用餐人數','弱勢','幸福早餐','加班費','下授','lunch','subsidy'];
+function toolCat(t){const x=(t.name||'')+(t.description||'')+(t.url||'');return LUNCH_KEYS.some(k=>x.includes(k))?'🍱 午餐相關':'🔧 資訊相關'}
+async function migrateToolCats(){for(const t of tools){const c=toolCat(t);if(t.category!==c){t.category=c;await sb.from('dash_tools').update({category:c}).eq('id',t.id)}}}
 let tasks=[],templates=[],tools=[],view='today',calMode=false,openId=null,userEmail='';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -167,26 +170,27 @@ async function loadAll(){
  if(r1.error){$('schemaWarn').innerHTML='<div class="warn">⚠️ 讀不到工作資料（'+esc(r1.error.message)+'）。若是第一次部署，請先在 Supabase SQL Editor 執行 schema.sql 再重新整理。</div>';return}
  tasks=r1.data||[];templates=r2.data||[];tools=r3.data||[];
  if(!r4.data||!r4.data.length){await seed();await loadAll();return}
+ await migrateToolCats();
  await generateInstances();render()}
 const SEED_TOOLS=[
- ['iPad 電量監控站','🔧 資訊設備','全校 250 台電量、低電量與失聯提醒','https://hwes-it.github.io/haihu-ipad-battery/','🔋'],
- ['教室資訊設備盤點','🔧 資訊設備','拍照辨識財產標籤、逐間盤點','https://hwes-it.github.io/haihu-inventory/','📷'],
- ['動支及黏存單','💰 經費行政','動支／領據／薪資／支出分攤','https://hwes-it.github.io/haihu-budget/','🧾'],
- ['簽呈產生器','💰 經費行政','貼主旨說明擬辦，下載 Word','https://hwes-it.github.io/haihu-sign/','✍️'],
- ['考卷格式校正','🎓 教務教學','上傳考卷自動套海湖格式','https://hwes-it.github.io/haihu-exam-format/','📝'],
- ['班級小管家','🎓 教務教學','老師班級經營工具（學校帳號同步）','https://hwes-it.github.io/haihu-class/','🏫'],
- ['排課系統','🎓 教務教學','全校排課、綁定課程、調代課','https://hwes-it.github.io/haihu-schedule/','🗓️'],
- ['午餐及天天安心整合','🍱 學生照顧','每日明細、對帳單、出納、基燃費','https://hwes-it.github.io/haihu-lunch-system/','🍱'],
- ['用餐人數／換麵包','🍱 學生照顧','各班人數、戶外教育換麵包','https://hwes-it.github.io/haihu-lunch/','🍞'],
- ['弱勢生補助整合','🍱 學生照顧','審查大總表、早餐領用、印領清冊','https://hwes-it.github.io/haihu-subsidy/','🤝'],
- ['海湖天空島','🌊 校園展示','海湖特色展示島','https://hwes-it.github.io/haihu-island/','🌊']];
+ ['iPad 電量監控站','🔧 資訊相關','全校 250 台電量、低電量與失聯提醒','https://hwes-it.github.io/haihu-ipad-battery/','🔋'],
+ ['教室資訊設備盤點','🔧 資訊相關','拍照辨識財產標籤、逐間盤點','https://hwes-it.github.io/haihu-inventory/','📷'],
+ ['動支及黏存單','🔧 資訊相關','動支／領據／薪資／支出分攤','https://hwes-it.github.io/haihu-budget/','🧾'],
+ ['簽呈產生器','🔧 資訊相關','貼主旨說明擬辦，下載 Word','https://hwes-it.github.io/haihu-sign/','✍️'],
+ ['考卷格式校正','🔧 資訊相關','上傳考卷自動套海湖格式','https://hwes-it.github.io/haihu-exam-format/','📝'],
+ ['班級小管家','🔧 資訊相關','老師班級經營工具（學校帳號同步）','https://hwes-it.github.io/haihu-class/','🏫'],
+ ['排課系統','🔧 資訊相關','全校排課、綁定課程、調代課','https://hwes-it.github.io/haihu-schedule/','🗓️'],
+ ['午餐及天天安心整合','🍱 午餐相關','每日明細、對帳單、出納、基燃費、加班費、下授預算','https://hwes-it.github.io/haihu-lunch-system/','🍱'],
+ ['用餐人數／換麵包','🍱 午餐相關','各班人數、戶外教育換麵包','https://hwes-it.github.io/haihu-lunch/','🍞'],
+ ['弱勢生補助整合','🍱 午餐相關','審查大總表、早餐領用、印領清冊','https://hwes-it.github.io/haihu-subsidy/','🤝'],
+ ['海湖天空島','🔧 資訊相關','海湖特色展示島','https://hwes-it.github.io/haihu-island/','🌊']];
 const SEED_TEMPLATES=[
- {title:'（範例）晨會前看 iPad 電量，LINE 提醒低電量班級',category:'資訊設備',cycle:'daily',priority:2,remind_days:0,source_url:'https://hwes-it.github.io/haihu-ipad-battery/',description:'範例定期工作，可改可刪。'},
- {title:'（範例）每週巡視教室資訊設備與充電車',category:'資訊設備',cycle:'weekly',weekday:1,priority:3,remind_days:0,description:'範例定期工作，可改可刪。'},
- {title:'（範例）每月薪資動支單',category:'經費行政',cycle:'monthly',month_day:25,priority:1,remind_days:3,source_url:'https://hwes-it.github.io/haihu-budget/',description:'範例定期工作，可改可刪。'},
- {title:'（範例）每月午餐對帳與出納收費核對',category:'學生照顧',cycle:'monthly',month_day:5,priority:2,remind_days:2,source_url:'https://hwes-it.github.io/haihu-lunch-system/',description:'範例定期工作，可改可刪。'},
- {title:'（範例）學期初弱勢生補助審查與提報',category:'學生照顧',cycle:'semester',semester_month:9,month_day:15,priority:1,remind_days:7,source_url:'https://hwes-it.github.io/haihu-subsidy/',description:'範例定期工作（下學期請另建 3 月範本），可改可刪。'},
- {title:'（範例）學期末設備盤點彙整',category:'資訊設備',cycle:'semester',semester_month:1,month_day:15,priority:2,remind_days:7,source_url:'https://hwes-it.github.io/haihu-inventory/',description:'範例定期工作，可改可刪。'}];
+ {title:'（範例）晨會前看 iPad 電量，LINE 提醒低電量班級',category:'資訊相關',cycle:'daily',priority:2,remind_days:0,source_url:'https://hwes-it.github.io/haihu-ipad-battery/',description:'範例定期工作，可改可刪。'},
+ {title:'（範例）每週巡視教室資訊設備與充電車',category:'資訊相關',cycle:'weekly',weekday:1,priority:3,remind_days:0,description:'範例定期工作，可改可刪。'},
+ {title:'（範例）每月薪資動支單',category:'資訊相關',cycle:'monthly',month_day:25,priority:1,remind_days:3,source_url:'https://hwes-it.github.io/haihu-budget/',description:'範例定期工作，可改可刪。'},
+ {title:'（範例）每月午餐對帳與出納收費核對',category:'午餐相關',cycle:'monthly',month_day:5,priority:2,remind_days:2,source_url:'https://hwes-it.github.io/haihu-lunch-system/',description:'範例定期工作，可改可刪。'},
+ {title:'（範例）學期初弱勢生補助審查與提報',category:'午餐相關',cycle:'semester',semester_month:9,month_day:15,priority:1,remind_days:7,source_url:'https://hwes-it.github.io/haihu-subsidy/',description:'範例定期工作（下學期請另建 3 月範本），可改可刪。'},
+ {title:'（範例）學期末設備盤點彙整',category:'資訊相關',cycle:'semester',semester_month:1,month_day:15,priority:2,remind_days:7,source_url:'https://hwes-it.github.io/haihu-inventory/',description:'範例定期工作，可改可刪。'}];
 async function seed(){
  await sb.from('dash_tools').insert(SEED_TOOLS.map((t,i)=>({name:t[0],category:t[1],description:t[2],url:t[3],icon:t[4],sort:i,pinned:i<3})));
  await sb.from('dash_templates').insert(SEED_TEMPLATES.map(t=>({...t,is_example:true,active:true,subtasks:[]})));
