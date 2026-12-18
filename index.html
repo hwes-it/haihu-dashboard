@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>海湖國小行政儀表板</title>
+<title>午秘資訊業務儀表板</title>
 <meta name="theme-color" content="#0b6e8c">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -56,7 +56,7 @@ h3{color:#0b6e8c;margin:6px 0 10px}h4{color:#345;margin:14px 0 6px}
 @media print{body{background:#fff}header,.noprint{display:none!important}main{padding:0}#printArea{display:block}
 #printArea h1{font-size:24px}#printArea li{font-size:17px;margin:8px 0}*{ -webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<header><div><h1>🌊 海湖國小行政儀表板</h1><div class="sub" id="dateLine">載入中…</div></div>
+<header><div><h1>🌊 午秘資訊業務儀表板</h1><div class="sub" id="dateLine">載入中…</div></div>
 <div class="who"><div id="who"></div><button class="small" id="logoutBtn" onclick="logout()" style="margin-top:6px">登出</button></div></header>
 
 <div id="login" class="card" style="max-width:560px;margin:36px auto;text-align:center">
@@ -404,18 +404,18 @@ async function deleteTool(id){const t=tools.find(x=>x.id===id);
 function todayList(){const t=today();return tasks.filter(x=>x.due_date&&parseD(x.due_date)<=t)
  .sort((a,b)=>(isDone(a)-isDone(b))||(a.due_date<b.due_date?-1:1)||a.priority-b.priority)}
 async function copyToday(){const t=today();
- const lines=['📍 海湖行政儀表板・今日工作（'+(t.getMonth()+1)+'/'+t.getDate()+'）'];
+ const lines=['📍 午秘資訊業務儀表板・今日工作（'+(t.getMonth()+1)+'/'+t.getDate()+'）'];
  todayList().forEach(x=>lines.push((isDone(x)?'✅':'⬜')+' '+x.title+'（'+x.category+'，'+fmtDue(x.due_date).txt+'）'));
  if(lines.length===1)lines.push('今天沒有到期工作 🎉');
  try{await navigator.clipboard.writeText(lines.join('\n'));$('ioMsg').textContent='已複製今日清單。'}
  catch(e){$('ioMsg').textContent='複製失敗，請改用列印。'}}
 function printToday(){const t=today();
- $('printArea').innerHTML='<h1>🌊 海湖國小行政儀表板・今日工作清單</h1><p>'+t.getFullYear()+' 年 '+(t.getMonth()+1)+' 月 '+t.getDate()+' 日（星期'+WD[t.getDay()]+'）</p><ul>'+
+ $('printArea').innerHTML='<h1>🌊 午秘資訊業務儀表板・今日工作清單</h1><p>'+t.getFullYear()+' 年 '+(t.getMonth()+1)+' 月 '+t.getDate()+' 日（星期'+WD[t.getDay()]+'）</p><ul>'+
  todayList().map(x=>'<li>'+(isDone(x)?'✅':'⬜')+' '+esc(x.title)+'（'+esc(x.category)+'，'+fmtDue(x.due_date).txt+'）</li>').join('')+'</ul>';
  window.print()}
 function exportJSON(){const blob=new Blob([JSON.stringify({app:'haihu-dashboard',exported_at:new Date().toISOString(),tasks,templates,tools},null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
- a.download='海湖行政儀表板備份-'+dstr(today())+'.json';a.click();URL.revokeObjectURL(a.href)}
+ a.download='午秘資訊業務儀表板備份-'+dstr(today())+'.json';a.click();URL.revokeObjectURL(a.href)}
 async function importJSON(input){const f=input.files[0];if(!f)return;
  try{const data=JSON.parse(await f.text());
   if(data.app!=='haihu-dashboard')throw new Error('不是儀表板備份檔');
