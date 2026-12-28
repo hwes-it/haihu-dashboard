@@ -174,7 +174,7 @@ async function loadAll(){
  if(r1.error){$('schemaWarn').innerHTML='<div class="warn">⚠️ 讀不到工作資料（'+esc(r1.error.message)+'）。若是第一次部署，請先在 Supabase SQL Editor 執行 schema.sql 再重新整理。</div>';return}
  tasks=r1.data||[];templates=r2.data||[];tools=r3.data||[];
  if(!r4.data||!r4.data.length){await seed();await loadAll();return}
- await migrateToolCats();await migrateWorkCats();await ensureActivityGuideTool();await ensureDrinksTool();
+ await migrateToolCats();await migrateWorkCats();await ensureActivityGuideTool();await ensureDrinksTool();await ensureMenuA3Tool();
  await generateInstances();render()}
 async function ensureActivityGuideTool(){
  const url='https://hwes-it.github.io/haihu-activity-guide/';
@@ -194,6 +194,16 @@ async function ensureDrinksTool(){
    description:'海湖、三角、南崁飲料店菜單，開團點餐自動算金額',url,icon:'🧋',sort:tools.length}).select().single();
   if(!error&&data)tools.push(data)}
  await sb.from('dash_settings').upsert({key:'drinks_tool_v1',value:{at:new Date().toISOString()}})}
+async function ensureMenuA3Tool(){
+ const url='https://hwes-it.github.io/haihu-menu-a3/';
+ const{data:flag}=await sb.from('dash_settings').select('*').eq('key','menu_a3_tool_v1');
+ if(flag&&flag.length)return;
+ if(!tools.some(t=>t.url===url)){
+  const{data,error}=await sb.from('dash_tools').insert({name:'國琳月菜單轉 A3 公告版',category:'🍱 午餐相關',
+   description:'上傳國琳月菜單，每月一張 A3、每週一色，顏色字體自選，可送菜單溫度',url,icon:'🖨️',sort:tools.length}).select().single();
+  if(error||!data)return;
+  tools.push(data)}
+ await sb.from('dash_settings').upsert({key:'menu_a3_tool_v1',value:{at:new Date().toISOString()}})}
 const SEED_TOOLS=[
  ['iPad 電量監控站','🔧 資訊相關','全校 250 台電量、低電量與失聯提醒','https://hwes-it.github.io/haihu-ipad-battery/','🔋'],
  ['教室資訊設備盤點','🔧 資訊相關','拍照辨識財產標籤、逐間盤點','https://hwes-it.github.io/haihu-inventory/','📷'],
@@ -207,7 +217,8 @@ const SEED_TOOLS=[
  ['弱勢生補助整合','🍱 午餐相關','審查大總表、早餐領用、印領清冊','https://hwes-it.github.io/haihu-subsidy/','🤝'],
  ['海湖天空島','🔧 資訊相關','海湖特色展示島','https://hwes-it.github.io/haihu-island/','🌊'],
  ['聖誕報佳音成果導覽','🔧 資訊相關','活動影片與節目清單，依年級找孩子的節目','https://hwes-it.github.io/haihu-activity-guide/','🎄'],
- ['飲料團購點餐','🍱 午餐相關','海湖、三角、南崁飲料店菜單，開團點餐自動算金額','https://hwes-it.github.io/haihu-drinks/','🧋']];
+ ['飲料團購點餐','🍱 午餐相關','海湖、三角、南崁飲料店菜單，開團點餐自動算金額','https://hwes-it.github.io/haihu-drinks/','🧋'],
+ ['國琳月菜單轉 A3 公告版','🍱 午餐相關','上傳國琳月菜單，每月一張 A3、每週一色，顏色字體自選，可送菜單溫度','https://hwes-it.github.io/haihu-menu-a3/','🖨️']];
 const SEED_TEMPLATES=[
  {title:'（範例）晨會前看 iPad 電量，LINE 提醒低電量班級',category:'資訊相關',cycle:'daily',priority:2,remind_days:0,source_url:'https://hwes-it.github.io/haihu-ipad-battery/',description:'範例定期工作，可改可刪。'},
  {title:'（範例）每週巡視教室資訊設備與充電車',category:'資訊相關',cycle:'weekly',weekday:1,priority:3,remind_days:0,description:'範例定期工作，可改可刪。'},
